@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stock Management App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f7f8fa;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 25px;
+    }
+    form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      background: #fff;
+      padding: 15px;
+      border-radius: 5px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      justify-content: center;
+    }
+    input, button {
+      padding: 10px;
+      font-size: 14px;
+    }
+    input {
+      flex: 1;
+      min-width: 150px;
+    }
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 15px;
+    }
+    button.add {
+      background-color: #007bff;
+      color: white;
+    }
+    button.update {
+      background-color: #28a745;
+      color: white;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 25px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    th, td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #333;
+      color: #fff;
+    }
+    td button {
+      margin: 2px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 3px;
+    }
+    .edit-btn {
+      background-color: #ffc107;
+      color: #000;
+    }
+    .delete-btn {
+      background-color: #dc3545;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Stock Management App</h1>
+
+  <form id="stockForm">
+    <input type="text" id="name" placeholder="Name" required />
+    <input type="text" id="sku" placeholder="SKU" required />
+    <input type="number" id="quantity" placeholder="Quantity" required />
+    <input type="number" id="price" placeholder="Price" required step="0.01" />
+    <button type="submit" class="add" id="submitBtn">Add Stock</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>SKU</th>
+        <th>Quantity</th>
+        <th>Price</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody id="stockTableBody"></tbody>
+  </table>
+
+  <script>
+    const API_URL = 'http://localhost:3000/api/stocks';
+    const form = document.getElementById('stockForm');
+    const tableBody = document.getElementById('stockTableBody');
+    const submitBtn = document.getElementById('submitBtn');
+
+    let editMode = false;
+    let editId = null;
+
+    // Load all stocks
+    async function loadStocks() {
+      const res = await fetch(API_URL);
+      const stocks = await res.json();
+      tableBody.innerHTML = '';
+      stocks.forEach(s => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${s._id}</td>
+          <td>${s.name}</td>
+          <td>${s.sku}</td>
+          <td>${s.quantity}</td>
+          <td>${s.price.toFixed(2)}</td>
+          <td>
+            <button class="edit-btn" onclick="editStock('${s._id}', '${s.name}', '${s.sku}', ${s.quantity}, ${s.price})">Edit</button>
+            <button class="delete-btn" onclick="deleteStock('${s._id}')">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    }
+
+    // Add or update stock
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = {
+        name: form.name.value,
+        sku: form.sku.value,
+        quantity: Number(form.quantity.value),
+        price: Number(form.price.value),
+      };
+
+      if (editMode) {
+        await fetch(`${API_URL}/${editId}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+        editMode = false;
+        editId = null;
+        submitBtn.textContent = 'Add Stock';
+        submitBtn.classList.remove('update');
+        submitBtn.classList.add('add');
+      } else {
+        await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data),
+        });
+      }
+
+      form.reset();
+      loadStocks();
+    });
+
+    // Edit stock
+    function editStock(id, name, sku, quantity, price) {
+      form.name.value = name;
+      form.sku.value = sku;
+      form.quantity.value = quantity;
+      form.price.value = price;
+      editMode = true;
+      editId = id;
+      submitBtn.textContent = 'Update Stock';
+      submitBtn.classList.remove('add');
+      submitBtn.classList.add('update');
+    }
+
+    // Delete stock
+    async function deleteStock(id) {
+      await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+      loadStocks();
+    }
+
+    // Initial load
+    loadStocks();
+  </script>
+</body>
+</html>

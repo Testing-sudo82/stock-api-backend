@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "Stock Management API",
+    "_postman_id": "a1234567-b890-4def-9012-3456789abcde",
+    "description": "CRUD API collection for Stock Management using Node.js, Express, and MongoDB",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Create Stock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Laptop Pro\",\n  \"sku\": \"LP-001\",\n  \"quantity\": 10,\n  \"price\": 950.50\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/stocks",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "stocks"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get All Stocks",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/stocks",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "stocks"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Get Stock by ID",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/stocks/:id",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "stocks", ":id"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Update Stock",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"quantity\": 15,\n  \"price\": 899.99\n}"
+        },
+        "url": {
+          "raw": "http://localhost:3000/api/stocks/:id",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "stocks", ":id"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Delete Stock",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:3000/api/stocks/:id",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "3000",
+          "path": ["api", "stocks", ":id"]
+        }
+      },
+      "response": []
+    }
+  ]
+}
