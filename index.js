@@ -1,5 +1,6 @@
 const express = require('express');
 const dotenv = require('dotenv');
+const cors = require("cors");
 const connectDB = require('./config/db');
 const stockRoutes = require('./routes/stockRoutes');
 
@@ -9,6 +10,7 @@ dotenv.config();
 connectDB();
 // Initialize Express app
 const app = express();
+app.use(cors());
 app.use(express.json());
 // Health check route
 app.get('/', (req, res) => {
